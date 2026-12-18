@@ -1,0 +1,400 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AL QALAM UNION QUIZZES</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px 10px;background:#111;border-bottom:2px solid #d6ad45}
+h1,h2{color:#e9c45c}
+h1{letter-spacing:2px}
+button{background:#d6ad45;color:#111;border:0;padding:12px 18px;border-radius:8px;font-weight:bold;cursor:pointer;margin:5px}
+button:hover{background:#ffe08a}
+input,textarea,select{width:100%;padding:12px;margin:7px 0;background:#171717;color:white;border:1px solid #9b792c;border-radius:7px}
+.container{max-width:900px;margin:25px auto;padding:20px}
+.card{background:#151515;border:1px solid #705b28;border-radius:14px;padding:20px;margin:15px 0}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.option{display:block;width:100%;text-align:left;background:#252525;color:white;border:1px solid #555}
+.correct{background:#087b3e!important;color:white}
+.wrong{background:#a51f1f!important;color:white}
+.small{color:#aaa;font-size:13px}
+.score{font-size:22px;color:#e9c45c;font-weight:bold}
+</style>
+</head>
+<body>
+
+<header>
+<h1 id="siteTitle">AL QALAM UNION QUIZZES</h1>
+<p>KNOWLEDGE • CHALLENGE • VICTORY</p>
+</header>
+
+<!-- LOCK PAGE -->
+<section id="lockPage" class="container">
+<div class="card">
+<h2>Welcome to AL QALAM UNION</h2>
+<h3>WHAT IS YOUR NAME?</h3>
+<input id="playerName" placeholder="Enter your name">
+<button onclick="enterSite()">ENTER WEBSITE</button>
+</div>
+</section>
+
+<!-- HOME -->
+<section id="homePage" class="container hidden">
+<h2 id="welcome"></h2>
+<div class="grid">
+<button onclick="openProtected('create')">CREATE QUIZ</button>
+<button onclick="openProtected('bank')">QUESTION BANK</button>
+<button onclick="showScoreboard()">SCORE BOARD</button>
+<button onclick="openProtected('admin')">ADMIN DASHBOARD</button>
+</div>
+<h2>AVAILABLE QUIZZES</h2>
+<div id="quizList"></div>
+<button onclick="logout()">LOG OUT</button>
+</section>
+
+<!-- CREATE QUIZ -->
+<section id="createPage" class="container hidden">
+<button onclick="goHome()">← HOME</button>
+<div class="card">
+<h2>CREATE NEW QUIZ</h2>
+<input id="quizTitle" placeholder="Quiz title">
+<input id="quizPass" placeholder="Quiz password">
+<h3>Add Question</h3>
+<textarea id="qText" placeholder="Enter question"></textarea>
+<div class="grid">
+<input id="op0" placeholder="Option A">
+<input id="op1" placeholder="Option B">
+<input id="op2" placeholder="Option C">
+<input id="op3" placeholder="Option D">
+</div>
+<label>Correct Answer</label>
+<select id="correct">
+<option value="0">Option A</option>
+<option value="1">Option B</option>
+<option value="2">Option C</option>
+<option value="3">Option D</option>
+</select>
+<button onclick="addQuizQuestion()">ADD QUESTION</button>
+<button onclick="addBankQuestions()">ADD FROM QUESTION BANK</button>
+<div id="draftList"></div>
+<hr>
+<label>Import questions (JSON file)</label>
+<input type="file" id="quizFile" accept=".json">
+<button onclick="importQuestions('quizFile','draft')">IMPORT FILE</button>
+<button onclick="saveQuiz()">SAVE QUIZ</button>
+</div>
+</section>
+
+<!-- QUESTION BANK -->
+<section id="bankPage" class="container hidden">
+<button onclick="goHome()">← HOME</button>
+<div class="card">
+<h2>QUESTION BANK</h2>
+<textarea id="bText" placeholder="Question"></textarea>
+<div class="grid">
+<input id="b0" placeholder="Option A">
+<input id="b1" placeholder="Option B">
+<input id="b2" placeholder="Option C">
+<input id="b3" placeholder="Option D">
+</div>
+<select id="bCorrect">
+<option value="0">Correct: A</option>
+<option value="1">Correct: B</option>
+<option value="2">Correct: C</option>
+<option value="3">Correct: D</option>
+</select>
+<button onclick="addBankQuestion()">ADD TO BANK</button>
+<input type="file" id="bankFile" accept=".json">
+<button onclick="importQuestions('bankFile','bank')">IMPORT BANK FILE</button>
+<div id="bankList"></div>
+</div>
+</section>
+
+<!-- SCOREBOARD -->
+<section id="scorePage" class="container hidden">
+<button onclick="goHome()">← HOME</button>
+<div class="card">
+<h2>🏆 SCORE BOARD</h2>
+<div class="grid">
+<div class="card"><h2>TEAM ALIF</h2><div class="score" id="alifPoints">0</div></div>
+<div class="card"><h2>TEAM QAF ق</h2><div class="score" id="qafPoints">0</div></div>
+</div>
+<button onclick="resetScores()">RESET SCOREBOARD</button>
+</div>
+</section>
+
+<!-- ADMIN -->
+<section id="adminPage" class="container hidden">
+<button onclick="goHome()">← HOME</button>
+<div class="card">
+<h2>ADMIN DASHBOARD</h2>
+<label>Website Heading</label>
+<input id="newHeading">
+<button onclick="changeHeading()">UPDATE HEADING</button>
+<button onclick="downloadBackup()">DOWNLOAD BACKUP JSON</button>
+<button onclick="downloadHTML()">DOWNLOAD HTML</button>
+</div>
+</section>
+
+<!-- QUIZ PLAY -->
+<section id="playPage" class="container hidden">
+<div class="card">
+<h2 id="playTitle"></h2>
+<div class="grid">
+<div class="score">ALIF: <span id="liveAlif">0</span></div>
+<div class="score">QAF: <span id="liveQaf">0</span></div>
+<div class="score">TIME: <span id="timer">18</span>s</div>
+</div>
+<p id="turnTeam"></p>
+<h3 id="questionText"></h3>
+<div id="options"></div>
+<p id="answerMessage"></p>
+<div>
+<button onclick="previousQuestion()">PREVIOUS</button>
+<button onclick="nextQuestion()">NEXT</button>
+<button onclick="finishQuiz()">FINISH QUIZ</button>
+</div>
+</div>
+</section>
+
+<!-- RESULT -->
+<section id="resultPage" class="container hidden">
+<div class="card">
+<h2>QUIZ RESULT</h2>
+<h3 id="resultText"></h3>
+<p id="resultScores" class="score"></p>
+<button onclick="goHome()">HOME</button>
+</div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const read = (key, fallback) => {
+ try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+ catch { return fallback; }
+};
+let quizzes=read("aqu_quizzes",[]);
+let bank=read("aqu_bank",[]);
+let scoreboard=read("aqu_scores",{alif:0,qaf:0});
+let draft=[];
+let currentUser="";
+let activeQuiz=null;
+let qIndex=0;
+let currentTeam="ALIF";
+let scores={alif:0,qaf:0};
+let answered={};
+let timer=null;
+let timeLeft=18;
+let locked=false;
+
+function save(){
+ localStorage.setItem("aqu_quizzes",JSON.stringify(quizzes));
+ localStorage.setItem("aqu_bank",JSON.stringify(bank));
+ localStorage.setItem("aqu_scores",JSON.stringify(scoreboard));
+}
+function hideAll(){
+ ["lockPage","homePage","createPage","bankPage","scorePage","adminPage","playPage","resultPage"]
+ .forEach(id=>$(id).classList.add("hidden"));
+}
+function enterSite(){
+ let name=$("playerName").value.trim();
+ if(!name)return alert("Please enter your name");
+ currentUser=name;
+ $("welcome").textContent="WELCOME, "+name.toUpperCase();
+ hideAll();$("homePage").classList.remove("hidden");renderQuizzes();
+}
+function goHome(){
+ clearInterval(timer);hideAll();$("homePage").classList.remove("hidden");renderQuizzes();
+}
+function logout(){currentUser="";$("playerName").value="";hideAll();$("lockPage").classList.remove("hidden")}
+function openProtected(page){
+ let password=prompt("Enter password:");
+ if(page==="create"||page==="bank"){
+  if(password!=="afsal")return alert("Wrong password");
+ }else if(page==="admin"){
+  if(password!=="admin")return alert("Wrong password");
+ }
+ hideAll();
+ $(page+"Page").classList.remove("hidden");
+ if(page==="create"){draft=[];renderDraft()}
+ if(page==="bank")renderBank();
+}
+function renderQuizzes(){
+ $("quizList").innerHTML="";
+ if(!quizzes.length){$("quizList").innerHTML="<p>No quizzes created yet.</p>";return}
+ quizzes.forEach((q,i)=>{
+  let div=document.createElement("div");div.className="card";
+  let title=document.createElement("h3");title.textContent=q.title;
+  let count=document.createElement("p");count.textContent=q.questions.length+" questions";
+  let play=document.createElement("button");play.textContent="PLAY QUIZ";play.onclick=()=>startQuiz(i);
+  div.append(title,count,play);$("quizList").append(div);
+ });
+}
+function getQuestion(prefix){
+ let text=$(prefix+"Text").value.trim();
+ let options=[0,1,2,3].map(i=>$(prefix+i).value.trim());
+ if(!text||options.some(x=>!x))return alert("Fill question and all four options"),null;
+ return {text,options,correct:Number($(prefix==="q"?"correct":"bCorrect").value)};
+}
+function addQuizQuestion(){
+ let q=getQuestion("q");if(!q)return;
+ draft.push(q);["qText","op0","op1","op2","op3"].forEach(id=>$(id).value="");
+ renderDraft();
+}
+function renderDraft(){
+ $("draftList").innerHTML="<h3>Quiz Questions ("+draft.length+")</h3>";
+ draft.forEach((q,i)=>{
+  let div=document.createElement("p");div.textContent=(i+1)+". "+q.text;
+  let del=document.createElement("button");del.textContent="DELETE";del.onclick=()=>{draft.splice(i,1);renderDraft()};
+  div.append(del);$("draftList").append(div);
+ });
+}
+function saveQuiz(){
+ let title=$("quizTitle").value.trim(),pass=$("quizPass").value;
+ if(!title||!pass||!draft.length)return alert("Enter title, quiz password and at least one question");
+ quizzes.push({title,pass,questions:[...draft]});save();
+ alert("Quiz saved successfully");$("quizTitle").value="";$("quizPass").value="";draft=[];renderDraft();goHome();
+}
+function addBankQuestion(){
+ let q=getQuestion("b");if(!q)return;
+ bank.push(q);save();$("bText").value="";
+ ["b0","b1","b2","b3"].forEach(id=>$(id).value="");
+ renderBank();
+}
+function renderBank(){
+ $("bankList").innerHTML="<h3>Question Bank: "+bank.length+" questions</h3>";
+ bank.forEach((q,i)=>{
+  let p=document.createElement("p");p.textContent=(i+1)+". "+q.text;
+  let del=document.createElement("button");del.textContent="DELETE";del.onclick=()=>{bank.splice(i,1);save();renderBank()};
+  p.append(del);$("bankList").append(p);
+ });
+}
+function addBankQuestions(){
+ if(!bank.length)return alert("Question bank is empty");
+ let selected=prompt("Enter question numbers separated by commas (example: 1,2,5). Leave blank to add all.");
+ let indexes=selected?selected.split(",").map(x=>Number(x.trim())-1):bank.map((_,i)=>i);
+ indexes.forEach(i=>{if(bank[i])draft.push({...bank[i],options:[...bank[i].options]})});
+ renderDraft();alert("Questions added to quiz draft");
+}
+function importQuestions(inputId,target){
+ let file=$(inputId).files[0];if(!file)return alert("Choose a JSON file");
+ let reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   let data=JSON.parse(reader.result);
+   if(!Array.isArray(data))throw Error("JSON must contain an array");
+   data.forEach(item=>{
+    if(item.text&&Array.isArray(item.options)&&item.options.length===4&&Number.isInteger(Number(item.correct))&&item.correct>=0&&item.correct<=3){
+     (target==="draft"?draft:bank).push({text:item.text,options:item.options,correct:Number(item.correct)});
+    }
+   });
+   save();target==="draft"?renderDraft():renderBank();
+   alert("Import completed");
+  }catch(e){alert("Invalid JSON file: "+e.message)}
+ };
+ reader.readAsText(file);
+}
+function startQuiz(index){
+ let quiz=quizzes[index];
+ let pass=prompt("Enter quiz password:");
+ if(pass!==quiz.pass)return alert("Incorrect quiz password");
+ let team=prompt("Choose first team: ALIF or QAF").toUpperCase();
+ if(team!=="ALIF"&&team!=="QAF")return alert("Enter ALIF or QAF");
+ activeQuiz=quiz;qIndex=0;currentTeam=team;
+ scores={alif:0,qaf:0};answered={};hideAll();
+ $("playPage").classList.remove("hidden");$("playTitle").textContent=quiz.title;
+ showQuestion();
+}
+function showQuestion(){
+ clearInterval(timer);locked=false;timeLeft=18;
+ let q=activeQuiz.questions[qIndex];
+ if(!q)return finishQuiz();
+ $("questionText").textContent=(qIndex+1)+". "+q.text;
+ $("turnTeam").textContent="Current turn: TEAM "+currentTeam;
+ $("timer").textContent=timeLeft;
+ $("liveAlif").textContent=scores.alif;$("liveQaf").textContent=scores.qaf;
+ $("answerMessage").textContent="";
+ $("options").innerHTML="";
+ q.options.forEach((option,i)=>{
+  let b=document.createElement("button");b.className="option";b.textContent=String.fromCharCode(65+i)+". "+option;
+  b.onclick=()=>answerQuestion(i);$("options").append(b);
+ });
+ timer=setInterval(()=>{
+  timeLeft--;$("timer").textContent=timeLeft;
+  if(timeLeft<=0){clearInterval(timer);revealAnswer(false)}
+ },1000);
+}
+function answerQuestion(choice){
+ if(locked)return;
+ locked=true;clearInterval(timer);
+ let q=activeQuiz.questions[qIndex];
+ let correct=choice===q.correct;
+ if(correct){
+  if(currentTeam==="ALIF")scores.alif+=10;else scores.qaf+=10;
+ }
+ answered[qIndex]={choice,correct};
+ revealAnswer(correct);
+}
+function revealAnswer(correct){
+ locked=true;clearInterval(timer);
+ let q=activeQuiz.questions[qIndex];
+ let buttons=$("options").querySelectorAll("button");
+ buttons.forEach((b,i)=>{
+  b.disabled=true;
+  if(i===q.correct)b.classList.add("correct");
+  else if(answered[qIndex]&&i===answered[qIndex].choice)b.classList.add("wrong");
+ });
+ $("answerMessage").textContent=correct?"Correct! +10 marks": "Correct answer: "+q.options[q.correct];
+ $("liveAlif").textContent=scores.alif;$("liveQaf").textContent=scores.qaf;
+}
+function nextQuestion(){
+ if(!locked)return alert("Answer the question or wait for the timer");
+ if(qIndex<activeQuiz.questions.length-1){
+  qIndex++;currentTeam=currentTeam==="ALIF"?"QAF":"ALIF";showQuestion();
+ }else finishQuiz();
+}
+function previousQuestion(){
+ if(qIndex<=0)return;
+ qIndex--;currentTeam=currentTeam==="ALIF"?"QAF":"ALIF";showQuestion();
+}
+function finishQuiz(){
+ clearInterval(timer);
+ let winner=scores.alif===scores.qaf?"DRAW":scores.alif>scores.qaf?"TEAM ALIF":"TEAM QAF";
+ if(winner==="TEAM ALIF")scoreboard.alif++;
+ if(winner==="TEAM QAF")scoreboard.qaf++;
+ save();hideAll();$("resultPage").classList.remove("hidden");
+ $("resultText").textContent=winner==="DRAW"?"MATCH DRAW!":winner+" WINS!";
+ $("resultScores").textContent="TEAM ALIF: "+scores.alif+" | TEAM QAF: "+scores.qaf;
+}
+function showScoreboard(){
+ hideAll();$("scorePage").classList.remove("hidden");
+ $("alifPoints").textContent=scoreboard.alif;$("qafPoints").textContent=scoreboard.qaf;
+}
+function resetScores(){
+ if(confirm("Reset all scoreboard points?")){scoreboard={alif:0,qaf:0};save();showScoreboard()}
+}
+function changeHeading(){
+ let value=$("newHeading").value.trim();if(!value)return;
+ $("siteTitle").textContent=value;localStorage.setItem("aqu_heading",value);
+}
+function downloadBackup(){
+ let data={quizzes,bank,scoreboard};
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ downloadBlob(blob,"al-qalam-backup.json");
+}
+function downloadHTML(){
+ let html="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+ downloadBlob(new Blob([html],{type:"text/html"}),"al-qalam-union-quizzes.html");
+}
+function downloadBlob(blob,name){
+ let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href);
+}
+let savedHeading=localStorage.getItem("aqu_heading");
+if(savedHeading)$("siteTitle").textContent=savedHeading;
+</script>
+</body>
+</html>
